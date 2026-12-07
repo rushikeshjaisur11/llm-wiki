@@ -46,7 +46,8 @@ scene transitions. The orb `BeatsReel` below is reel 1's world — do not reuse 
 (`chunkLines` captions, `lib/viz/util` easing, word-synced `at()` lookups — see `shots/reel-2`).
 No stray glyphs on screen: no `§`, `␣`, `→`, sub-word token fragments or token ids; plain ASCII labels.
 Keep: safe area, captions at y≈1470, one idea per scene, frame 0 thumbnail-grade.
-Something must always move: any 2 s fully-still stretch fails the QA gate's freeze check (reel 3's takeaway
+The QA gate also fails any >= 4 s stretch where the content area (y 260-1400) does not change (dead air while the
+voice runs — reels 5/6/8 had 4.8-5.2 s holds). Something must always move: any 2 s fully-still stretch fails the QA gate's freeze check (reel 3's takeaway
 hold did). Use a text-free background layer (slow drifting glow, particles, twinkle) — NOT a whole-frame
 sub-pixel sway/translate: text snaps to pixels separately from lines, so labels visibly jitter (owner caught it
 on reel 5's axis numbers). Animate continuous values (stroke dashoffset, transforms), never a growing point list.
@@ -100,6 +101,30 @@ gradients and keeps frames changing), `textWidth()` (layout-utils `measureText`)
 **Top safe zone**: nothing critical above y = 260 (Instagram's top UI covers ~210-250 px; estimates) — together
 with bottom 380 px / right 160 px. Render settings live in `scripts/render-all.mjs` (`jpegQuality: 100`,
 `x264Preset: 'slow'`; JPEG default 80 softened text and banded gradients).
+
+**Owner rule (2026-12-07): premium motion — benchmark the best explainer creators.** Research:
+`docs/research/2026-12-07-animation-audio-quality.md`. The bar is 3Blue1Brown (objects transform into the next idea),
+Kurzgesagt (fake 3D depth, secondary action, overlapping action, soft light on flat shapes), Branch Education (lit 3D
+models, cutaways, camera flies inside the machine), ByteByteGo (one diagram teaches the system). Every reel:
+- **Depth**: at least 3 layers (background / mid / foreground). Camera moves shift them at different rates (parallax),
+  subtle, not swimming. Flat shapes get a soft highlight edge + a soft drop shadow so they read as solid objects.
+- **3D when the concept has physical or spatial structure** (a server rack, GPU, network, vector space, a pipeline as a
+  machine, a data centre): build it with `@remotion/three` (`<ThreeCanvas width height>`; animate ONLY from
+  `useCurrentFrame()`, never R3F `useFrame()`; `<Sequence layout="none">` inside it; ambient + directional (+ hemisphere)
+  light; `MeshStandardMaterial`/`MeshPhysicalMaterial`; shadows only on the hero object; low poly — 8 GB GPU).
+  Show the inside: cutaway / exploded view / camera dolly through the object. Labels and numbers stay in a 2D
+  screen-space overlay anchored with a world->screen projection (reel 10's `toScreen()` pattern; for 3D use
+  `Vector3.project(camera)`). 2D-only reels are fine when the idea is abstract — pick per concept.
+- **Expressive motion** (Disney principles, brand-grade restraint): anticipation (a 4-8 % pull-back/compress before a
+  big move), overshoot-and-settle springs on every arrival (`spr(..., 'bouncy'|'snappy')`, not linear tweens),
+  overlapping action (child parts trail the parent by 40-80 ms; staggers on groups), follow-through (things keep
+  moving a little after the cause stops), secondary action (a hit makes a ripple, a counter bumps, neighbours nudge),
+  squash/stretch ≤ 8 % only on fast objects, travel on arcs not straight lines, `CameraMotionBlur` on fast moves.
+- **Continuity**: transforms beat cuts — morph the shape (`interpolatePath`), fly the object to its new role, or let
+  the camera travel; a hard cut needs a reason.
+- **QA "creator bar" check** (Stage 6, per hero frame): depth layers visible? light/shadow on solids? did the previous
+  object become this one? anything moving that isn't explaining (remove it)? would this frame hold up next to a
+  Kurzgesagt / Branch Education still? Any "no" -> fix before rendering.
 
 **Stick-scene tool (optional, one of many)** (hand-drawn stick figure working a physical prop — lever, stamp,
 filing cabinet, conveyor): fits only when a process or cause→result reads best as a physical metaphor. Follow `.claude/skills/stick-scene/SKILL.md` for the craft
@@ -157,6 +182,11 @@ owner both takes as an audition. Default: no sound tags.
 (set `PYTHONPATH=tools`). Default engine = Chatterbox Turbo cloned from `media/library/voice/narrator-ref.wav`
 (owner pick, natural pace, no time-stretch: `TEMPO` 1.0). `--engine standard` = the reels 1–4 voice (pair with
 `--tempo 0.9`). Runs on the NVIDIA GPU only. Each line is transcribed (Whisper, check only) and re-rolled up to 3 takes if words differ from the script; word times come from MMS forced alignment of the script (Whisper stamps drift 100s of ms and broke caption sync on reel 5).
+**Engine status (2026-12-07):** Chatterbox was retired upstream in Aug 2026 (unmaintained MIT archive) — it still
+works; don't upgrade it. Candidate successor for more natural, emotion-controlled delivery: IndexTTS2 (zero-shot
+clone + `emo_vector` / `emo_text` with `emo_alpha` ~0.6; bilibili licence allows commercial use below 100 M MAU).
+Not installed; switch only after an owner A/B on the same lines (see the research doc). Higgs Audio / VibeVoice are
+licence-blocked for this account.
 `VOICE_ENGINE=kokoro`: `.venv-voice\Scripts\python tools/gen_voice_kokoro.py …` (same args).
 `VOICE_ENGINE=elevenlabs`: upstream `tools/gen_voice.py` with `--emit-ts`.
 Both rewrite vo/scene times and `format.durationSec` — copy the new duration into `compositionConfig`.
@@ -177,7 +207,7 @@ phone size · nothing overlapping · nothing critical in bottom 380 px / right 1
 the narration · captions in sync. **Sameness check:** put 4 mid-scene frames of this reel next to 4 from each of
 the previous two reels (`outbox/` masters, ffmpeg hstack). If a viewer could mistake them for the same series
 template (same top strip, same headline-box + card + plate stack, same transition) → redesign, don't polish.
-**Accuracy check:** for each scene, write in qa_report.md the step it shows and confirm the on-screen numbers
+**Accuracy check:** for each scene, write in accuracy.md (qa_report.md is rewritten by the gate) the step it shows and confirm the on-screen numbers
 are what the code computes and the order matches the real algorithm. Fix and re-render; max 3 loops. Still failing → write `failure.md`,
 set `status` = `failed`, stop.
 
