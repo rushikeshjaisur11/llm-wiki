@@ -107,11 +107,15 @@ with bottom 380 px / right 160 px. Render settings live in `scripts/render-all.m
 (reel 11 went 3D only because 3D had just been mentioned). Before `## Visual design`, write `## Style choice` in
 script.md:
 1. Name the core mechanism in one line (what must the viewer SEE change?).
-2. Shortlist 3 styles from the menu below that could show that mechanism, score each 1-5 on: shows the mechanism
-   accurately · readable at phone size in 1-2 s · fresh vs the last 3 reels' styles · build/render cost on our
-   8 GB GPU. Pick the best total; one line on why the others lost.
-3. No style may repeat as the PRIMARY style of either of the previous 2 reels. Mixing 2 styles in one reel is
-   welcome when a scene's idea changes nature (e.g. kinetic type hook -> data-viz how).
+2. Shortlist 3 styles from the menu below that could show that mechanism. **Owner rule: the animation must be the
+   one that BEST EXPLAINS the topic.** Score each 1-5 and weight: explains the mechanism best (a viewer who knows
+   nothing would understand the steps from the picture alone) ×3 · accurate to how it really works ×2 · readable at
+   phone size in 1-2 s ×1 · build/render cost on our 8 GB GPU ×1. Pick the highest; one line on why the others lost.
+   Freshness is only a tie-breaker between near-equal scores, never a reason to pick a weaker explanation.
+3. Sameness is handled by the world, not by weakening the explanation: if the best style is the same as the
+   previous reel's, keep the style and change the metaphor, palette, type and camera language. Mixing 2 styles in
+   one reel is welcome when a scene's idea changes nature (e.g. kinetic type hook -> data-viz how), per scene: pick
+   the style that best explains THAT scene.
 
 **Style menu** (tools already in the repo unless noted; add new ones here when a reel invents one):
 | Style | Best for | Look / motion | Tools |
@@ -132,8 +136,27 @@ script.md:
 | Map / spatial metaphor | coverage, distribution shift, regions, "blind spots" | survey map, zones, camera over terrain | SVG world + camera (reel 10) |
 | Physical metaphor machine | pipelines as factories, gates, filters | conveyors, gates, scales, springs (2D or 3D) | SVG physics or three |
 | Lottie character / icon animation | quick emotional beats, reactions | polished vector loops | `@remotion/lottie` (licensed files only) |
-Used so far (primary): r2 cutting mat (flat/physical), r3 star atlas (spatial), r4 receipts (paper), r5-r8 see
-script.md, r9 transit map (map/flat), r10 coverage map (map/particles), r11 3D clay studio (3D).
+| Apple-style premium product motion | a single hero concept, launches, "the one idea" | glossy objects on black/white, slow dolly, big clean type, depth blur | CSS gradients + blur, or three |
+| SaaS launch / floating UI | product flows, before/after app behaviour | tilted 3D screens, floating cards, glow, cursor | CSS 3D transforms (`perspective`, `rotateX`), `lib/browser` |
+| Glassmorphism panels | layered info, dashboards, stacked concepts | frosted translucent panels over moving colour, light edges | CSS `backdrop-filter: blur()` (renders in Chrome) |
+| Infographic / icon + stat | stats, comparisons, "3 numbers that matter" | icons, big numbers count up, pictogram grids | SVG icons (own), counters |
+| Flowchart build | decision logic, routing, if/else, retries | boxes + arrows draw on in order, active path highlights | SVG + `evolvePath` |
+| Split screen / A vs B | trade-offs, old vs new, wrong vs right | two synced halves, same beat, divider moves to the winner | layout + shared timeline |
+| Newspaper / headline clippings | incidents, "this really happened", news hooks | serif headlines, paper clippings, highlighter swipes | SVG paper textures (own text only, never real mastheads) |
+| Risograph / print texture | warm editorial explainers, history | 2-3 spot colours, halftone dots, slight misregistration, grain | SVG filters (`feTurbulence`, offsets), `Grain` |
+| Cel / frame-by-frame hand-drawn | personality, playful analogies | "boiling" lines redrawn every 3-4 frames (12-15 fps feel) | roughjs with seed = floor(frame/4) |
+| Liquid / metaball morphs | merging, splitting, clustering, transitions | gooey blobs merge and separate | SVG gooey filter (`feGaussianBlur` + `feColorMatrix`) |
+| Infinite zoom / powers of ten | scale (token -> doc -> corpus), hierarchy | camera dives through nested layers seamlessly | nested worlds + exponential camera scale |
+| Exploded / cutaway technical drawing | internals of a system or model | parts slide apart along axes with leader-line labels | SVG or three |
+| Generative shader background | mood, energy, abstract "AI" moments behind type | flowing noise fields, gradients reacting to the beat | three `ShaderMaterial` on a plane, time = frame |
+| Neon / synthwave grid | hype hooks, "future" framing (use sparingly) | glow lines, perspective grid, bloom | SVG glow filters or three |
+| Character-led mini story | user pain, before/after experience | one simple flat character acts out the problem | SVG rig (own design), `lib/stick` for ink style |
+| Card stack / swipe deck | lists, top-N, ranked options | cards fan, swipe, re-sort with springs | CSS transforms + `spr` |
+Source for the extra styles: 2026 motion-trend and explainer-style roundups (Vidico, Creamy Animation, GDJ, Wyzowl,
+Yum Yum Videos — vendor blogs, opinion not data) + Remotion feasibility notes (ours). Never copy a named creator's
+artwork, characters or mastheads — borrow the technique only.
+Used so far (primary): r2 cutting mat (flat/physical), r3 star atlas (spatial), r4 receipts (paper), r5 kinetic Swiss type, r6 editorial manuscript (paper),
+r7 blueprint test rig (diagram), r8 courtroom balance (physical metaphor), r9 transit map (map/flat), r10 coverage map (map/particles), r11 3D clay studio (3D).
 
 **Owner rule (2026-12-07): premium motion — benchmark the best explainer creators.** Research:
 `docs/research/2026-12-07-animation-audio-quality.md`. The bar is 3Blue1Brown (objects transform into the next idea),
