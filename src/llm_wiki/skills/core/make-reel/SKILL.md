@@ -115,6 +115,15 @@ models, cutaways, camera flies inside the machine), ByteByteGo (one diagram teac
   Show the inside: cutaway / exploded view / camera dolly through the object. Labels and numbers stay in a 2D
   screen-space overlay anchored with a world->screen projection (reel 10's `toScreen()` pattern; for 3D use
   `Vector3.project(camera)`). 2D-only reels are fine when the idea is abstract — pick per concept.
+- **3D look recipe** (plain three, no extra deps): `<ThreeCanvas shadows ... gl={{ antialias: true }}>`
+  (+ `onCreated={({gl}) => gl.shadowMap.type = THREE.PCFSoftShadowMap}`), key directional light casting shadow +
+  hemisphere fill + a rim light from behind, a `ShadowMaterial` catcher plane under the objects (cheap contact
+  shadow), `<fog>` in the background colour for depth, R3F's default ACES tone mapping kept; glowing parts =
+  `meshStandardMaterial emissive` with `toneMapped={false}`. Rounded edges (`RoundedBoxGeometry` from
+  `three/examples/jsm/geometries/RoundedBoxGeometry.js`) read as premium; bevel everything. drei / postprocessing
+  (SSAO, depth of field) are NOT installed — add only if a reel truly needs them (expensive per frame).
+  Project 3D points to the 2D overlay with a `THREE.PerspectiveCamera` built from the same camera params
+  (`v.clone().project(cam)` -> `x = (v.x + 1) / 2 * W`, `y = (1 - v.y) / 2 * H`).
 - **Expressive motion** (Disney principles, brand-grade restraint): anticipation (a 4-8 % pull-back/compress before a
   big move), overshoot-and-settle springs on every arrival (`spr(..., 'bouncy'|'snappy')`, not linear tweens),
   overlapping action (child parts trail the parent by 40-80 ms; staggers on groups), follow-through (things keep
@@ -182,6 +191,13 @@ owner both takes as an audition. Default: no sound tags.
 (set `PYTHONPATH=tools`). Default engine = Chatterbox Turbo cloned from `media/library/voice/narrator-ref.wav`
 (owner pick, natural pace, no time-stretch: `TEMPO` 1.0). `--engine standard` = the reels 1–4 voice (pair with
 `--tempo 0.9`). Runs on the NVIDIA GPU only. Each line is transcribed (Whisper, check only) and re-rolled up to 3 takes if words differ from the script; word times come from MMS forced alignment of the script (Whisper stamps drift 100s of ms and broke caption sync on reel 5).
+**Write for the ear (2026-12-07 research).** TTS reads punctuation as timing: comma = short pause, period = longer,
+"?" lifts the pitch, "..." holds before a reveal; a missing period runs thoughts together. Vary sentence length on
+purpose (a three-word punch after a long one; long = calm, short = urgent). Every sentence must be sayable in one
+breath (~16 words max). No parentheses, slashes, symbols or abbreviations in `say`; write numbers the way they are
+spoken ("thirty-eight percent"). Render the 1-2 hardest lines first as test takes before the full VO.
+Chatterbox Turbo ignores `cfg_weight` / `exaggeration`; its only delivery knob is `temperature` (keep the default
+unless an A/B says otherwise). Reference clip >= 5 s (ours qualifies).
 **Engine status (2026-12-07):** Chatterbox was retired upstream in Aug 2026 (unmaintained MIT archive) — it still
 works; don't upgrade it. Candidate successor for more natural, emotion-controlled delivery: IndexTTS2 (zero-shot
 clone + `emo_vector` / `emo_text` with `emo_alpha` ~0.6; bilibili licence allows commercial use below 100 M MAU).
