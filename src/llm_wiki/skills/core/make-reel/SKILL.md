@@ -178,6 +178,9 @@ models, cutaways, camera flies inside the machine), ByteByteGo (one diagram teac
   `meshStandardMaterial emissive` with `toneMapped={false}`. Rounded edges (`RoundedBoxGeometry` from
   `three/examples/jsm/geometries/RoundedBoxGeometry.js`) read as premium; bevel everything. drei / postprocessing
   (SSAO, depth of field) are NOT installed — add only if a reel truly needs them (expensive per frame).
+  Light/flat reels (reel 13) failed the freeze + dead-stretch gate with only a subtle drift: give every scene a
+  meaningful constant motion (marching dashes on live connections, light/shadow sweep of >= 10 px, breathing icons).
+  Entrance springs on frame-0 elements must already be settled at frame 0 (start them at a negative time).
   Keep the 3D camera alive with a steady ONE-WAY drift/yaw (reel 11: `applyAxisAngle` around the look point) — a
   sine orbit stalls at its turnaround and tripped the 4 s dead-stretch gate.
   Project 3D points to the 2D overlay with a `THREE.PerspectiveCamera` built from the same camera params
