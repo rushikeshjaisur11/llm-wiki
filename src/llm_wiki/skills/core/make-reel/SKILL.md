@@ -122,6 +122,8 @@ models, cutaways, camera flies inside the machine), ByteByteGo (one diagram teac
   `meshStandardMaterial emissive` with `toneMapped={false}`. Rounded edges (`RoundedBoxGeometry` from
   `three/examples/jsm/geometries/RoundedBoxGeometry.js`) read as premium; bevel everything. drei / postprocessing
   (SSAO, depth of field) are NOT installed — add only if a reel truly needs them (expensive per frame).
+  Keep the 3D camera alive with a steady ONE-WAY drift/yaw (reel 11: `applyAxisAngle` around the look point) — a
+  sine orbit stalls at its turnaround and tripped the 4 s dead-stretch gate.
   Project 3D points to the 2D overlay with a `THREE.PerspectiveCamera` built from the same camera params
   (`v.clone().project(cam)` -> `x = (v.x + 1) / 2 * W`, `y = (1 - v.y) / 2 * H`).
 - **Expressive motion** (Disney principles, brand-grade restraint): anticipation (a 4-8 % pull-back/compress before a
