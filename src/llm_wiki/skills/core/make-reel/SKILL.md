@@ -102,14 +102,47 @@ gradients and keeps frames changing), `textWidth()` (layout-utils `measureText`)
 with bottom 380 px / right 160 px. Render settings live in `scripts/render-all.mjs` (`jpegQuality: 100`,
 `x264Preset: 'slow'`; JPEG default 80 softened text and banded gradients).
 
+**Owner rule (2026-12-07): choose the animation style intelligently, per reel.** When the owner names a technique
+("use 3D", "more expressive"), it ADDS an option to the menu — it is not an order to use it on the next reel
+(reel 11 went 3D only because 3D had just been mentioned). Before `## Visual design`, write `## Style choice` in
+script.md:
+1. Name the core mechanism in one line (what must the viewer SEE change?).
+2. Shortlist 3 styles from the menu below that could show that mechanism, score each 1-5 on: shows the mechanism
+   accurately · readable at phone size in 1-2 s · fresh vs the last 3 reels' styles · build/render cost on our
+   8 GB GPU. Pick the best total; one line on why the others lost.
+3. No style may repeat as the PRIMARY style of either of the previous 2 reels. Mixing 2 styles in one reel is
+   welcome when a scene's idea changes nature (e.g. kinetic type hook -> data-viz how).
+
+**Style menu** (tools already in the repo unless noted; add new ones here when a reel invents one):
+| Style | Best for | Look / motion | Tools |
+|---|---|---|---|
+| Flat vector motion graphics (Kurzgesagt-like) | processes, systems, cause -> effect | layered shapes, parallax, soft shadows, overlap | SVG/React, `lib/motion` |
+| 2.5D isometric world | architectures, pipelines, infra, "where data flows" | isometric blocks, packets moving along pipes | SVG with iso projection |
+| Real 3D studio (clay / product render) | physical or spatial things: hardware, vector spaces, splitting/stacking objects | lit solids, shadows, camera orbit/dolly, cutaways | `@remotion/three` (recipe below) |
+| Math / diagram morph (3Blue1Brown-like) | formulas, geometry, probability, metrics | thin lines on dark, shapes morph into each other, equations build | SVG + `@remotion/paths` `interpolatePath` |
+| Data viz / live chart | numbers, distributions, before/after, trends | bars/lines grow, axes re-scale, points re-sort | d3, `lib/chart` |
+| Kinetic typography | hooks, definitions, takeaways, short punchy claims | words scale/slide/mask on the beat, type IS the visual | `textWidth`, masks |
+| UI mockup / screen | product behaviour, prompts, chat, dashboards, PRs | realistic app frames, cursor, typing, clicks | `lib/browser`, `lib/kit` |
+| Terminal / code | CLIs, code changes, config, logs | typed commands, diffs, highlighted lines | `lib/terminal`, CodeTyper |
+| Hand-drawn whiteboard / sketch | intuition, analogies, "napkin" explanations | rough strokes drawing on, marker colours | roughjs |
+| Paper cut-out / collage (Vox-like) | news-y framing, history, comparisons | textured paper layers, tape, stamps, stop-motion jitter on 12 fps | SVG + texture images |
+| Stick-figure scene | a human doing a physical task as metaphor | ink on paper, props, simple acting | `lib/stick` |
+| Node graph / network | agents, tool calls, dependencies, routing | nodes pop, edges draw, packets travel, graph re-layouts | SVG/d3-force (seeded) |
+| Particle / flow sim | traffic, streams, queues, load, sampling | thousands of dots flowing, splitting, clustering | SVG/canvas, seeded rng |
+| Map / spatial metaphor | coverage, distribution shift, regions, "blind spots" | survey map, zones, camera over terrain | SVG world + camera (reel 10) |
+| Physical metaphor machine | pipelines as factories, gates, filters | conveyors, gates, scales, springs (2D or 3D) | SVG physics or three |
+| Lottie character / icon animation | quick emotional beats, reactions | polished vector loops | `@remotion/lottie` (licensed files only) |
+Used so far (primary): r2 cutting mat (flat/physical), r3 star atlas (spatial), r4 receipts (paper), r5-r8 see
+script.md, r9 transit map (map/flat), r10 coverage map (map/particles), r11 3D clay studio (3D).
+
 **Owner rule (2026-12-07): premium motion — benchmark the best explainer creators.** Research:
 `docs/research/2026-12-07-animation-audio-quality.md`. The bar is 3Blue1Brown (objects transform into the next idea),
 Kurzgesagt (fake 3D depth, secondary action, overlapping action, soft light on flat shapes), Branch Education (lit 3D
 models, cutaways, camera flies inside the machine), ByteByteGo (one diagram teaches the system). Every reel:
 - **Depth**: at least 3 layers (background / mid / foreground). Camera moves shift them at different rates (parallax),
   subtle, not swimming. Flat shapes get a soft highlight edge + a soft drop shadow so they read as solid objects.
-- **3D when the concept has physical or spatial structure** (a server rack, GPU, network, vector space, a pipeline as a
-  machine, a data centre): build it with `@remotion/three` (`<ThreeCanvas width height>`; animate ONLY from
+- **If the style choice picked 3D** (it fits physical or spatial structure: a server rack, GPU, vector space, a
+  machine; it is never the default): build it with `@remotion/three` (`<ThreeCanvas width height>`; animate ONLY from
   `useCurrentFrame()`, never R3F `useFrame()`; `<Sequence layout="none">` inside it; ambient + directional (+ hemisphere)
   light; `MeshStandardMaterial`/`MeshPhysicalMaterial`; shadows only on the hero object; low poly — 8 GB GPU).
   Show the inside: cutaway / exploded view / camera dolly through the object. Labels and numbers stay in a 2D
