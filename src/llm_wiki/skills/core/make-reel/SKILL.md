@@ -91,6 +91,37 @@ bottom, camera pan/feed between scenes. Concretely:
   number on screen is computed in code from the illustrative/sourced inputs.
 - **End on the changed state**: each how-beat ends with a visible before/after held for >= 0.6 s.
 
+**Renderer choice (owner 2026-12-07: "okay with a different renderer, just animation quality should be good").**
+Default Remotion. HyperFrames (HTML + GSAP, Apache-2.0, POC at `hyperframes/poc`, CLI pinned 0.10.20, set
+`HYPERFRAMES_NO_TELEMETRY=1`) is allowed per reel when the chosen style is best built from its registry blocks or GSAP
+timelines (kinetic type, UI/launch motion). POC findings: same Chrome-quality pixels as Remotion; its `npm run check`
+adds strong QA (28 px type floor, text overflow, contrast, motion); but rendering is slow (8 s @ 60 fps = 5.5 min on
+this laptop, so a 65 s reel is about 45 min vs about 10 min in Remotion). Output contract either way: a silent
+1080x1920 @ 60 fps mp4 at `remotion/out/<composition>.mp4`; `tools/finish_reel.py` adds voice, SFX and music.
+Word timings for GSAP come from `beats.json` `vo[].words`. Fonts in HyperFrames must be auto-resolved names (e.g.
+`Inter`) or declared with `@font-face`. GSAP-style eases also exist in Remotion (`Easing.elastic`, `Easing.back`), so
+switching renderer only for an ease is not a reason.
+
+**Moves kit (`remotion/src/lib/moves`, 2026-12-07) — reach for it before hand-building motion.** 23 named moves in
+5 families, each a frame-pure component taking scene-local `t` (and `at`): emphasis (Indicate, Circumscribe, Flash,
+FocusOn, PassingFlash, Wiggle, ScanBracket), entrance (MaskRise, MarkerUnderline, CardDeal, DrawThenFill, GrowArrow,
+`lag()` stagger), transition (FlashCut, WhipPan, PortalWipe, IrisWipe, MorphShape), camera (ParallaxCamera + camAt,
+CrashZoom), data (DigitRoll, Gauge, LiveBars, TimelineTravel). Every move carries `bestFor` + `source` in the catalog;
+watch them all in the `MovesGallery` composition. In `## Visual design`, name the moves each scene uses.
+**Growing the kit (owner: the kit must stay extensible):** when a reel needs a technique the kit lacks, build it as a
+move (component + one MoveMeta with a 3 s demo in its family file, or a new family file added to `index.ts`), bump
+`MovesGallery` durationInSeconds (the catalog test states the number), `npm run gen`, then use it in the reel. Research
+new moves from primary sources (shotcraft cards, Manim's animation reference, motion-design references) and record
+the source in the move's `source` field.
+
+**Technique library (2026-12-07).** Before writing `## Visual design`, skim `references/shotcraft/README.md` and pick
+the cards whose techniques serve this reel (transitions, camera moves, data moves, type entrances). Re-implement at
+1080x1920 @ 60 fps (cards assume 1920x1080 @ 30 fps: double their frame counts). Name the cards you used in the
+`## Visual design` table. For Remotion API questions (captions, audio, fonts, three, transitions, render settings)
+load the official `remotion-best-practices` skill (vendored at `.claude/skills/remotion-best-practices`, upstream
+4.0.549 vs our 4.0.486: check an API exists in our version before using it). Number counters: `DigitRoll` from
+`lib/motion/DigitRoll.tsx` (odometer roll, seconds-based).
+
 **Motion kit (`remotion/src/lib/motion`, 2026-11-26 research pass) — use it in every new reel:**
 `EASE.enter/exit/move` (Material emphasized curves: enter decelerates, exit accelerates), `tw(t,a,d,ease)`,
 `spr(t,a,fps,'snappy'|'gentle'|'bouncy')` (Remotion `spring()`), `<Scenes>` (outgoing scene fully gone before the
@@ -152,7 +183,14 @@ script.md:
 | Neon / synthwave grid | hype hooks, "future" framing (use sparingly) | glow lines, perspective grid, bloom | SVG glow filters or three |
 | Character-led mini story | user pain, before/after experience | one simple flat character acts out the problem | SVG rig (own design), `lib/stick` for ink style |
 | Card stack / swipe deck | lists, top-N, ranked options | cards fan, swipe, re-sort with springs | CSS transforms + `spr` |
-Source for the extra styles: 2026 motion-trend and explainer-style roundups (Vidico, Creamy Animation, GDJ, Wyzowl,
+| Continuous action (one hero, flowing world) | a story of one request/user/document moving through a system | one subject stays on screen > 60 % of the reel; the world slides past it; scenes change because the camera/world moves | SVG/HTML world + camera |
+| Cartoon collage | analogies, everyday metaphors | paper cut-out characters and props in ONE collage world the camera travels across | SVG + paper textures (own art) |
+| Visual journalism | incidents, real-world evidence, timelines | documents, charts, maps and annotated screenshots laid out in one board; camera dives to each, markers circle the proof | SVG board + camera, `evolvePath` callouts |
+| White catalog | comparing tools, components, options | objects on clean white, labelled like a product catalogue, items slide into numbered slots | flat SVG / CSS |
+| Vintage sketch | history, "how it started", first principles | sepia paper, pencil line drawings drawing on, hand annotations | roughjs on paper texture |
+| Cartoon stage | a character acting out a problem step by step | one fully-alive stage per beat (>= 10 things moving), zoom 1.08-1.95 inside the stage, short cut/slide between stages | SVG rig (own design), `lib/stick` |
+The six explainer modes above (continuous action ... cartoon stage) come from bang-motion's explainer guide
+(github.com/bangtutorial/bang-motion, MIT). Source for the extra styles: 2026 motion-trend and explainer-style roundups (Vidico, Creamy Animation, GDJ, Wyzowl,
 Yum Yum Videos — vendor blogs, opinion not data) + Remotion feasibility notes (ours). Never copy a named creator's
 artwork, characters or mastheads — borrow the technique only.
 Used so far (primary): r2 cutting mat (flat/physical), r3 star atlas (spatial), r4 receipts (paper), r5 kinetic Swiss type, r6 editorial manuscript (paper),
@@ -181,6 +219,12 @@ models, cutaways, camera flies inside the machine), ByteByteGo (one diagram teac
   Light/flat reels (reel 13) failed the freeze + dead-stretch gate with only a subtle drift: give every scene a
   meaningful constant motion (marching dashes on live connections, light/shadow sweep of >= 10 px, breathing icons).
   Entrance springs on frame-0 elements must already be settled at frame 0 (start them at a negative time).
+  Camera grammar from the animated-shorts skill (github.com/mromidev/claude-animated-shorts, MIT): hard cut on big
+  jumps, everything else a smootherstep glide of 36-80 frames at 60 fps; every hold creeps (no fully static hold);
+  props closer than ~2 m to the lens become blobs, re-check them whenever a camera moves. Premium post stack (needs
+  `postprocessing` — not installed; add only when the style choice needs it): ink outline pass (~3 px at 1080,
+  near-black, silhouettes and depth jumps only) BEFORE lens blur, then per-shot depth of field, bloom on objects
+  only, neutral tone map, grade. Their sound recipe: synthesized SFX per motion event, music ducked under the voice.
   Keep the 3D camera alive with a steady ONE-WAY drift/yaw (reel 11: `applyAxisAngle` around the look point) — a
   sine orbit stalls at its turnaround and tripped the 4 s dead-stretch gate.
   Project 3D points to the 2D overlay with a `THREE.PerspectiveCamera` built from the same camera params
@@ -249,9 +293,16 @@ only after you render that exact line with and without it, listen-check (transcr
 owner both takes as an audition. Default: no sound tags.
 
 `.venv-cb\Scripts\python tools/gen_voice_chatterbox.py --beats <beats> --emit-ts remotion/src/shots/reel-N/vo.gen.ts`
-(set `PYTHONPATH=tools`). Default engine = Chatterbox Turbo cloned from `media/library/voice/narrator-ref.wav`
-(owner pick, natural pace, no time-stretch: `TEMPO` 1.0). `--engine standard` = the reels 1–4 voice (pair with
-`--tempo 0.9`). Runs on the NVIDIA GPU only. Each line is transcribed (Whisper, check only) and re-rolled up to 3 takes if words differ from the script; word times come from MMS forced alignment of the script (Whisper stamps drift 100s of ms and broke caption sync on reel 5).
+(set `PYTHONPATH=tools`). **Default engine = Qwen3-TTS 1.7B CustomVoice, speaker Aiden** (2026-12-10, reel-16
+audition, picked by Claude on the owner's request; reels 16+): delivery set per beat by an `instruct` mood prompt in
+`tools/qwen_synth.py`, venv + models at `~/tools/qwen3-tts` (override `QWEN_TTS_DIR`), ~4.6 GB VRAM, ~50-90 s per line.
+`--engine index` = IndexTTS2 with emotion from the text (reels 14-15): cloned from `media/library/voice/narrator-ref.wav`, `use_emo_text`, `emo_alpha` 0.6.
+It runs in its own uv venv at `~/tools/index-tts` (override `INDEXTTS_DIR` in `.env`) through `tools/indextts_synth.py`;
+one batch per round, about 25-40 s of GPU per line. Emotion mode can DROP words (the audition's hook lost half a
+sentence), so every line is transcribed (Whisper, numerals spelled out) and only failing lines are re-rolled with a
+new seed, up to 3 rounds. `--engine turbo` = Chatterbox Turbo (reels 5-13), `--engine standard` = reels 1-4 voice (pair
+with `--tempo 0.9`). Runs on the NVIDIA GPU only. Word times come from MMS forced alignment of the script (Whisper
+stamps drift 100s of ms and broke caption sync on reel 5).
 **Write for the ear (2026-12-07 research).** TTS reads punctuation as timing: comma = short pause, period = longer,
 "?" lifts the pitch, "..." holds before a reveal; a missing period runs thoughts together. Vary sentence length on
 purpose (a three-word punch after a long one; long = calm, short = urgent). Every sentence must be sayable in one
@@ -259,11 +310,10 @@ breath (~16 words max). No parentheses, slashes, symbols or abbreviations in `sa
 spoken ("thirty-eight percent"). Render the 1-2 hardest lines first as test takes before the full VO.
 Chatterbox Turbo ignores `cfg_weight` / `exaggeration`; its only delivery knob is `temperature` (keep the default
 unless an A/B says otherwise). Reference clip >= 5 s (ours qualifies).
-**Engine status (2026-12-07):** Chatterbox was retired upstream in Aug 2026 (unmaintained MIT archive) — it still
-works; don't upgrade it. Candidate successor for more natural, emotion-controlled delivery: IndexTTS2 (zero-shot
-clone + `emo_vector` / `emo_text` with `emo_alpha` ~0.6; bilibili licence allows commercial use below 100 M MAU).
-Not installed; switch only after an owner A/B on the same lines (see the research doc). Higgs Audio / VibeVoice are
-licence-blocked for this account.
+**Engine status (2026-12-07):** IndexTTS2 is the default (bilibili Model Use License: commercial use allowed below
+100 M MAU / RMB 1 B revenue; keep its LICENSE notice; don't use its outputs to train other commercial models).
+Chatterbox was retired upstream in Aug 2026 (unmaintained MIT archive) and stays only as the fallback.
+Higgs Audio / VibeVoice are licence-blocked for this account.
 `VOICE_ENGINE=kokoro`: `.venv-voice\Scripts\python tools/gen_voice_kokoro.py …` (same args).
 `VOICE_ENGINE=elevenlabs`: upstream `tools/gen_voice.py` with `--emit-ts`.
 Both rewrite vo/scene times and `format.durationSec` — copy the new duration into `compositionConfig`.
@@ -277,6 +327,20 @@ Cue times from scene `startSec` + the visual's own timing. 3–5 cues total. Do 
 `tools/finish_reel.py` rotates the owner-approved beds (lofi-warm, tech-pulse, ambient-pad) at −15 dB.
 
 ## Stage 6 — frame QA (never skip)
+**Anti-slideshow check** (adapted from bang-motion's mechanical PPT tests, MIT). Check the CODE and the frames, not
+the feeling; any failure = redesign that scene:
+1. Scenes change because the world or camera moves (travel, whip, push-through, object becomes the next object), not
+   because one box fades out and an unrelated box fades in.
+2. A thread survives across scenes: one hero object or one world on screen for > 60 % of the reel.
+3. Text tiers per scene <= 2: one big number/sentence + one label living in the world. A kicker + title + body stack is
+   a slide. A small document/stamp of <= 3 short lines counts as an object.
+4. Every second's motion comes from the reel's chosen motion language, never only a slow zoom on a still.
+5. Transitions: at least two kinds, one with depth; never the same transition at every cut.
+6. No miniatures: the thing being explained fills the frame (camera zoom >= 1.08 on the subject); no thumb-sized
+   subject floating in empty space.
+7. Legibility: nothing the viewer must read below 32 px at 1080 wide; small world labels >= 24 px.
+8. Attention order inside a scene: the spoken sentence's key word lands first, then the main object, then details.
+On-screen type: sentence case, weight 500-700, no automatic full stops (punctuation only when it changes meaning).
 `cd remotion && node scripts/frames.mjs ReelN<Pascal> <frames> --scale=0.5` with frame 0, every scene
 start + 1 s, every scene's hero moment, and the last frame. READ every PNG and score:
 hook frame thumbnail-grade · one idea per scene · centre visual is about THIS concept · text legible at
