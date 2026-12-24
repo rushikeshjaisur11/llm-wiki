@@ -101,6 +101,17 @@ this laptop, so a 65 s reel is about 45 min vs about 10 min in Remotion). Output
 Word timings for GSAP come from `beats.json` `vo[].words`. Fonts in HyperFrames must be auto-resolved names (e.g.
 `Inter`) or declared with `@font-face`. GSAP-style eases also exist in Remotion (`Easing.elastic`, `Easing.back`), so
 switching renderer only for an ease is not a reason.
+**HyperFrames production recipe (reel 19, 2026-12-24).** Copy `hyperframes/reel-19` (package.json, hyperframes.json,
+`template.hf`, `build.py`). `template.hf` holds the page with `__VO__` / `__S__` / `__DUR__` placeholders. Keep the
+`.hf` extension, because a second `.html` with `data-composition-id` fails `check` (multiple roots). `build.py`
+injects beats.json, and the timeline reads word times through a JS `at(line, word)`, the same as Remotion. Captions
+are built in JS (4-word chunks, `tl.set` colour per word). Initial states live in CSS, and every later `fromTo` needs
+`immediateRender: false`. Loop: `python build.py`, then `npx hyperframes@0.10.20 check` (it fails on overlapping text,
+occluded text, contrast below 3:1 and multiple roots; it warns on lines held too short to read), then
+`npx hyperframes@0.10.20 snapshot --at <s,...>` (writes a contact sheet; read it), then render with
+`render -o ../../remotion/out/<Composition>.mp4 --fps 60 -q high --gpu --browser-gpu -w 4`. Fade text fully (opacity
+0) when something covers it: translucent dimmers trip the overlap and contrast checks. The standalone `/hyperframes`
+skill is not installed; installing it is the owner's step (`npx hyperframes skills update hyperframes`).
 
 **3D and extra tools (2026-12-24, `docs/research/2026-12-24-skills-and-tools.md`).** Before writing a
 `@remotion/three` scene, load the matching `threejs-*` skills (react-three-fiber, lighting, materials first). Check the
