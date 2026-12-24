@@ -102,6 +102,11 @@ Word timings for GSAP come from `beats.json` `vo[].words`. Fonts in HyperFrames 
 `Inter`) or declared with `@font-face`. GSAP-style eases also exist in Remotion (`Easing.elastic`, `Easing.back`), so
 switching renderer only for an ease is not a reason.
 
+**3D and extra tools (2026-12-24, `docs/research/2026-12-24-skills-and-tools.md`).** Before writing a
+`@remotion/three` scene, load the matching `threejs-*` skills (react-three-fiber, lighting, materials first). Check the
+APIs against the pinned three 0.171. Menu options, never defaults: a Manim math clip (install manim-skill on demand,
+render it silent, composite it in Remotion) or a generated 3D hero prop (Hunyuan3D-2mini GLB, installed on demand).
+
 **Moves kit (`remotion/src/lib/moves`, 2026-12-07) — reach for it before hand-building motion.** 23 named moves in
 5 families, each a frame-pure component taking scene-local `t` (and `at`): emphasis (Indicate, Circumscribe, Flash,
 FocusOn, PassingFlash, Wiggle, ScanBracket), entrance (MaskRise, MarkerUnderline, CardDeal, DrawThenFill, GrowArrow,
